@@ -1,0 +1,236 @@
+﻿/* PhantomHEN — Black / Red / White Akatsuki theme */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black:   #000000;
+  --deep:    #0a0a0a;
+  --panel:   #0d0d0d;
+  --red:     #cc0000;
+  --red-hot: #ff0000;
+  --red-dim: #550000;
+  --white:   #ffffff;
+  --grey:    #c0c0c0;
+  --dim:     #666666;
+  --mono:    "Courier New", Courier, monospace;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--mono);
+}
+
+/* ── Matrix canvas ── */
+#matrix {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.30;
+}
+
+/* ── Particle / cloud layer ── */
+#particles {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── Scanlines ── */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 3px,
+    rgba(0,0,0,0.14) 3px, rgba(0,0,0,0.14) 4px
+  );
+}
+
+/* ── Main card ── */
+.content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 36px 36px;
+  background: rgba(0,0,0,0.90);
+  border: 1px solid var(--red);
+  box-shadow:
+    0 0 24px rgba(204,0,0,0.6),
+    0 0 80px rgba(204,0,0,0.20),
+    inset 0 0 40px rgba(0,0,0,0.7);
+  max-width: 660px;
+  width: 95%;
+  animation: cardPulse 3s ease-in-out infinite;
+}
+
+@keyframes cardPulse {
+  0%,100% { box-shadow: 0 0 24px rgba(204,0,0,0.6), 0 0 80px rgba(204,0,0,0.20), inset 0 0 40px rgba(0,0,0,0.7); }
+  50%      { box-shadow: 0 0 44px rgba(255,0,0,0.9), 0 0 120px rgba(204,0,0,0.40), inset 0 0 60px rgba(0,0,0,0.8); }
+}
+
+/* ── Akatsuki cloud SVG logo ── */
+.akatsuki-logo {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 20px;
+  filter: drop-shadow(0 0 12px #cc0000) drop-shadow(0 0 32px #880000);
+  animation: logoGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes logoGlow {
+  0%,100% { filter: drop-shadow(0 0 12px #cc0000) drop-shadow(0 0 32px #880000); }
+  50%      { filter: drop-shadow(0 0 24px #ff0000) drop-shadow(0 0 60px #cc0000) drop-shadow(0 0 90px #440000); }
+}
+
+/* ── Glitch title ── */
+.title {
+  position: relative;
+  font-family: var(--mono);
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--red-hot);
+  text-shadow: 0 0 10px #ff0000, 0 0 24px rgba(255,0,0,0.8), 0 0 50px rgba(255,0,0,0.4);
+  margin-bottom: 10px;
+  animation: glitch 5s infinite;
+}
+
+.title::before, .title::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  overflow: hidden;
+}
+.title::before {
+  color: var(--white);
+  clip-path: inset(0 0 60% 0);
+  animation: glitch-top 5s infinite;
+  opacity: 0.55;
+}
+.title::after {
+  color: var(--red);
+  clip-path: inset(60% 0 0 0);
+  animation: glitch-bot 5s infinite;
+  opacity: 0.55;
+}
+
+@keyframes glitch {
+  0%,90%,100% { transform: none; }
+  91% { transform: skewX(-1.5deg) translateX(3px); }
+  92% { transform: skewX(1.5deg) translateX(-3px); }
+  93% { transform: none; }
+  96% { transform: translateX(4px); }
+  97% { transform: translateX(-4px); }
+}
+@keyframes glitch-top {
+  0%,90%,100% { transform: none; clip-path: inset(0 0 70% 0); }
+  91% { transform: translateX(-5px); clip-path: inset(0 0 60% 0); }
+  93% { transform: translateX(5px);  clip-path: inset(5% 0 65% 0); }
+  95% { transform: none; }
+}
+@keyframes glitch-bot {
+  0%,90%,100% { transform: none; clip-path: inset(70% 0 0 0); }
+  92% { transform: translateX(5px);  clip-path: inset(60% 0 0 0); }
+  94% { transform: translateX(-5px); clip-path: inset(65% 0 0 5%); }
+  96% { transform: none; }
+}
+
+/* ── Subtitle ── */
+.subtitle {
+  font-family: var(--mono);
+  color: var(--white);
+  font-size: clamp(0.68rem, 2vw, 0.88rem);
+  letter-spacing: 0.10em;
+  margin-bottom: 10px;
+  text-shadow: 0 0 6px rgba(255,255,255,0.5);
+  opacity: 0.85;
+}
+
+/* ── Status ── */
+.status {
+  font-family: var(--mono);
+  color: var(--red);
+  font-size: clamp(0.75rem, 2vw, 0.95rem);
+  letter-spacing: 0.12em;
+  min-height: 1.4em;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px #cc0000, 0 0 20px rgba(204,0,0,0.6);
+  animation: blink-caret 1s step-end infinite;
+}
+@keyframes blink-caret {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.6; }
+}
+
+/* ── Start button ── */
+#startBtn {
+  background: transparent;
+  border: 2px solid var(--red-hot);
+  color: var(--white);
+  padding: 12px 36px;
+  font-family: var(--mono);
+  font-size: clamp(0.82rem, 2vw, 1.05rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.14s;
+  text-shadow: 0 0 8px rgba(255,255,255,0.7);
+  box-shadow: 0 0 14px rgba(255,0,0,0.4), inset 0 0 10px rgba(255,0,0,0.1);
+}
+#startBtn:hover, #startBtn:focus {
+  background: var(--red-hot);
+  color: var(--black);
+  box-shadow: 0 0 32px rgba(255,0,0,1), 0 0 70px rgba(255,0,0,0.5);
+  text-shadow: none;
+  outline: none;
+}
+
+/* ── Progress bar ── */
+.progress-bar {
+  width: 100%;
+  height: 3px;
+  background: var(--red-dim);
+  margin: 16px 0 0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--red-hot), var(--white));
+  box-shadow: 0 0 10px var(--red-hot);
+  animation: progressScan 1.6s linear infinite;
+  width: 40%;
+}
+@keyframes progressScan {
+  0%   { margin-left: -40%; }
+  100% { margin-left: 100%; }
+}
+
+/* ── Divider ── */
+.divider {
+  width: 80%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  margin: 16px auto;
+  box-shadow: 0 0 8px rgba(204,0,0,0.5);
+}
+
+/* ── Corner accents ── */
+.content::before, .content::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  border-color: var(--white);
+  border-style: solid;
+}
+.content::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.content::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
