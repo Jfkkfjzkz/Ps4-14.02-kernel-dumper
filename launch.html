@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PhantomHEN</title>
+    <script>
+      (function(){
+        function crumb(m){try{fetch("ag_log?m="+encodeURIComponent(m),{keepalive:true}).catch(function(){});}catch(e){}}
+        crumb("[page] launch.html alive "+location.search);
+        window.addEventListener("error",function(e){crumb("[page] error "+(e.message||e.type)+" @ "+(e.filename||"?")+":"+(e.lineno||0));});
+        window.addEventListener("unhandledrejection",function(e){var r=e.reason;crumb("[page] reject "+((r&&(r.message||r))||"?"));});
+      })();
+    </script>
+    <style>
+    :root{
+      --black:#000000;--deep:#080808;--panel:#0d0d0d;--sunk:#0a0a0a;--line:#1a0000;
+      --fg:#e0e0e0;--bright:#ffffff;--dim:#888888;--faint:#444444;
+      --ok:#ff0000;--bad:#ff4444;--warn:#ffaa00;
+      --mono:Consolas,"DejaVu Sans Mono",monospace;
+      --sans:"Segoe UI",system-ui,sans-serif;
+    }
+    *{box-sizing:border-box;}
+    html,body{margin:0;padding:0;min-height:100%;background:var(--black);color:var(--fg);font:15px/1.45 var(--sans);}
+
+    /* ── Scanline overlay ── */
+    body::after{
+      content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+      background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(0,0,0,0.12) 3px,rgba(0,0,0,0.12) 4px);
+    }
+
+    /* ── Brand bar ── */
+    #brand{
+      padding:10px 14px;border-bottom:1px solid #330000;
+      background:linear-gradient(90deg,#0d0000,#000,#0d0000);
+      text-align:center;display:flex;align-items:center;justify-content:center;gap:12px;
+    }
+    #brand-logo{width:52px;height:52px;filter:drop-shadow(0 0 8px #cc0000);animation:logoGlow 2.5s ease-in-out infinite;}
+    @keyframes logoGlow{
+      0%,100%{filter:drop-shadow(0 0 8px #cc0000);}
+      50%{filter:drop-shadow(0 0 18px #ff0000) drop-shadow(0 0 32px #880000);}
+    }
+    #brand b{color:#ff0000;font-size:18px;font-weight:700;letter-spacing:0.18em;text-shadow:0 0 10px #cc0000;}
+    #brand small{color:#888;font-size:11px;letter-spacing:0.08em;}
+
+    /* ── RAM bar ── */
+    #ramBox{
+      overflow:hidden;padding:7px 12px;border-bottom:1px solid #1a0000;
+      background:#050505;color:#ff3333;font:14px/1.45 var(--mono);
+      text-overflow:ellipsis;white-space:nowrap;
+      text-shadow:0 0 6px rgba(204,0,0,0.5);
+    }
+
+    /* ── Spinner ── */
+    #spin{
+      position:fixed;top:calc(50% + 24px);left:50%;
+      width:50px;height:50px;margin:-25px 0 0 -25px;
+      border:3px solid #1a0000;border-top-color:#ff0000;
+      border-radius:50%;animation:spin .9s linear infinite;
+    }
+    #spin::after{
+      content:'';position:absolute;inset:5px;
+      border:2px solid transparent;border-top-color:#880000;
+      border-radius:50%;animation:spin 1.4s linear infinite reverse;
+    }
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* ── Message overlays ── */
+    #msg{position:fixed;top:50%;left:0;right:0;transform:translateY(-50%);display:none;text-align:center;font-size:17px;letter-spacing:0.5px;}
+    #state,#out{display:none;}
+
+    body.done #spin,body.fail #spin{display:none;}
+    body.fail #msg{display:block;color:#ff4444;text-shadow:0 0 10px rgba(255,68,68,0.6);}
+    body.done #msg{display:block;color:#ff0000;font-weight:700;letter-spacing:3px;text-shadow:0 0 14px #cc0000,0 0 30px rgba(204,0,0,0.5);}
+
+    /* ── Log view ── */
+    body.log{display:flex;flex-direction:column;height:100vh;}
+    body.log #spin,body.log #msg{display:none;}
+    body.log #wrap{display:flex;flex-direction:column;flex:1;min-height:0;padding:10px 12px 34px;gap:8px;}
+    body.log #state{display:block;margin:0;font-size:clamp(18px,2.2vw,24px);line-height:1.35;font-weight:700;color:#ff3333;text-shadow:0 0 10px #990000;overflow-wrap:anywhere;}
+    body.log #out{
+      display:block;flex:1;min-height:0;overflow-y:auto;padding:14px 16px;
+      border:1px solid #550000;border-radius:5px;
+      background:#050505;color:#eeeeee;
+      font:clamp(15px,1.8vw,19px)/1.65 var(--mono);
+      white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+      scrollbar-color:#cc0000 #0a0000;-webkit-overflow-scrolling:touch;
+    }
+    body.log #out::-webkit-scrollbar{width:6px;}
+    body.log #out::-webkit-scrollbar-track{background:#0a0000;}
+    body.log #out::-webkit-scrollbar-thumb{background:#cc0000;border-radius:3px;}
+
+    /* ── Notice box ── */
+    .notice{margin:1em 0;padding:0.8em 1em;border:2px solid #cc0000;background:#1a0000;color:#ff9999;font:700 18px/1.4 var(--sans);}
+
+    /* ── Byline ── */
+    .byline{position:fixed;bottom:9px;left:12px;margin:0;color:var(--faint);font:11px/1 var(--mono);letter-spacing:.08em;}
+
+    .ok  {color:#ff0000;}
+    .bad {color:#ff4444;}
+    .warn{color:#ffaa00;}
+    code {color:#cc8888;}
+
+    /* ── Progress bar at bottom ── */
+    #progressBar{position:fixed;bottom:0;left:0;right:0;height:2px;background:#1a0000;}
+    #progressFill{height:100%;background:linear-gradient(90deg,#cc0000,#ff0000,#ffffff);box-shadow:0 0 8px #ff0000;animation:pScan 2s linear infinite;width:30%;}
+    @keyframes pScan{0%{margin-left:-30%;}100%{margin-left:100%;}}
+    </style>
+    <link rel="icon" href="phantomhen.img" type="image/png">
+  </head>
+  <body>
+    <div id="brand">
+      <!-- Akatsuki Cloud Logo -->
+      <img id="brand-logo" src="akatsuki-cloud.png" alt="PhantomHEN">
+      <div><b>PhantomHEN</b><br><small>by iDntUseModz</small></div>
+    </div>
+    <div id="ramBox">RAM: checking...</div>
+    <div id="spin"></div>
+    <div id="msg">Restart your console</div>
+    <div id="wrap">
+      <div id="state"></div>
+      <div id="retryNotice" class="notice" hidden></div>
+      <div id="out"></div>
+    </div>
+    <p class="byline">PhantomHEN by iDntUseModz</p>
+    <div id="progressBar"><div id="progressFill"></div></div>
+    <script type="module">
+      import "./jb-g.js?v=phantomhen110";
+    </script>
+  </body>
+</html>
